@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#",
+    "=",
+    "."
+  ],
+  "key": {
+    "#": "minecraft:glass",
+    "=": "minecraft:iron_ingot",
+    ".": "minecraft:glowstone_dust"
+  },
+  "result": {
+    "id": "microbesmod:microscope"
+  }
+}
