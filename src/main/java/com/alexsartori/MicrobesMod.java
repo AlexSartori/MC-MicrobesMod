@@ -16,12 +16,12 @@ public class MicrobesMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		LOGGER.info("MicrobesMod initializing...");
-		ModItems.initialize();
+		ModBlocks.initialize();
 		
 		CreativeModeTabEvents.modifyOutputEvent(
 			CreativeModeTabs.TOOLS_AND_UTILITIES
 		).register(
-			(creativeTab) -> creativeTab.accept(ModItems.MICROSCOPE)
+			(creativeTab) -> creativeTab.accept(ModBlocks.MICROSCOPE)
 		);
 	}
 
