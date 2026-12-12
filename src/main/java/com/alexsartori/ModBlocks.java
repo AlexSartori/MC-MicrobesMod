@@ -16,6 +16,7 @@ public class ModBlocks {
 		Block::new,
 		BlockBehaviour.Properties.of()
 			.noOcclusion()
+			.lightLevel((_) -> 3)
 	);
 	
 	public static void initialize() { }
