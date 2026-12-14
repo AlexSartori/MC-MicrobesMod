@@ -13,10 +13,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class MicroscopeBlock extends HorizontalDirectionalBlock {
 
-    private static final VoxelShape NORTH = Block.box(1, 0, 0, 15, 2, 15);
-    private static final VoxelShape EAST  = Block.box(1, 0, 1, 16, 2, 15);
-    private static final VoxelShape SOUTH = Block.box(1, 0, 1, 15, 2, 16);
-    private static final VoxelShape WEST  = Block.box(0, 0, 1, 15, 2, 15);
+    // TODO: Fix size
+    private static final VoxelShape NORTH = Block.box(1, 0, 1, 15, 16, 16);
+    private static final VoxelShape SOUTH = Block.box(1, 0, 0, 15, 16, 15);
+    private static final VoxelShape WEST  = Block.box(1, 0, 1, 16, 16, 15);
+    private static final VoxelShape EAST  = Block.box(0, 0, 1, 15, 16, 15);
     
     public MicroscopeBlock(BlockBehaviour.Properties properties) {
         super(properties);
