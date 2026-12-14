@@ -11,15 +11,17 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public class ModBlocks {
-	public static final Block MICROSCOPE = register(
+	public static Block MICROSCOPE;
+	
+	public static void initialize() {
+	MICROSCOPE = register(
 		ModBlockItemIds.MICROSCOPE,
 		Block::new,
 		BlockBehaviour.Properties.of()
 			.noOcclusion()
 			.lightLevel((_) -> 3)
 	);
-	
-	public static void initialize() { }
+}
 	
 	private static Block register(BlockItemId id, Function<BlockBehaviour.Properties, Block> blockFactory, BlockBehaviour.Properties properties) {
 		// Create the block instance

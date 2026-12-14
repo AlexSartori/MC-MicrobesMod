@@ -17,6 +17,7 @@ public class MicrobesMod implements ModInitializer {
 	public void onInitialize() {
 		LOGGER.info("MicrobesMod initializing...");
 		ModBlocks.initialize();
+		ModBlockEntities.initialize();
 		
 		CreativeModeTabEvents.modifyOutputEvent(
 			CreativeModeTabs.TOOLS_AND_UTILITIES
