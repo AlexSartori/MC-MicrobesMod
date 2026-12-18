@@ -8,12 +8,17 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 public class MicroscopeMenu extends AbstractContainerMenu {
@@ -25,6 +30,26 @@ public class MicroscopeMenu extends AbstractContainerMenu {
 	private static final int INVENTORY_END = INVENTORY_START + 27; // 29
 	private static final int HOTBAR_START = INVENTORY_END;
 	private static final int HOTBAR_END = HOTBAR_START + 9;
+	
+	public enum Microbe {
+		AMOEBA;
+		
+		public String toString() {
+            return switch (this) {
+                case AMOEBA -> "Amoeba";
+                default -> "?";
+            };
+		}
+	}
+	
+	private static final Map<Microbe, Item> MICROBES_LOOT;
+    static {
+        Map<Microbe, Item> map = new HashMap<>();
+        
+        map.put(Microbe.AMOEBA, Items.SLIME_BALL);
+        
+        MICROBES_LOOT = Collections.unmodifiableMap(map);
+    }
 
 	
 	private final Container input = new SimpleContainer(1) {
@@ -36,7 +61,8 @@ public class MicroscopeMenu extends AbstractContainerMenu {
 	};
 
 	private final ResultContainer output = new ResultContainer();
-
+	private Microbe currentMicrobe = null;
+	
 	private final ContainerLevelAccess access;
 
 
@@ -48,9 +74,29 @@ public class MicroscopeMenu extends AbstractContainerMenu {
 		super(ModMenuTypes.MICROSCOPE, containerId);
 		this.access = access;
 
+		addDataSlot(new DataSlot() {
+			@Override
+			public int get() {
+				return MicroscopeMenu.this.currentMicrobe == null
+						? -1
+						: MicroscopeMenu.this.currentMicrobe.ordinal();
+			}
+
+			@Override
+			public void set(int value) {
+				MicroscopeMenu.this.currentMicrobe = value < 0
+						? null
+						: Microbe.values()[value];
+			}
+		});
+
 		addSlot(new Slot(this.input, 0, 43, 44));
 		addSlot(new MicroscopeResultSlot(this, this.output, 0, 142, 44));
 		addStandardInventorySlots(inventory, 8, 84);
+	}
+	
+	public Microbe getCurrentMicrobe() {
+		return this.currentMicrobe;
 	}
 
 	/**
@@ -61,6 +107,7 @@ public class MicroscopeMenu extends AbstractContainerMenu {
 	protected void onTake(final Player player, final ItemStack stack) {
 		stack.onCraftedBy(player, stack.getCount());
 		this.output.awardUsedRecipes(player, List.of(this.input.getItem(0)));
+		// this.currentMicrobe = null;
 	}
 
 	@Override
@@ -81,12 +128,14 @@ public class MicroscopeMenu extends AbstractContainerMenu {
 	public void inputsChanged(ServerLevel level) {
 		ItemStack inputStack = this.input.getItem(0);
 		if (inputStack.is(Items.POTION)) {
-			// Valid input: show full progress arrow and produce output immediately
 			this.input.removeItem(0, 1);
-			this.output.setItem(0, new ItemStack(Items.SLIME_BALL));
-		} else {
-			// Invalid input: reset progress and clear output
-			this.output.setItem(0, ItemStack.EMPTY);
+			this.input.setItem(0, new ItemStack(Items.GLASS_BOTTLE));
+			
+			Microbe mb = Microbe.AMOEBA;
+			this.currentMicrobe = mb;
+			Item loot = MICROBES_LOOT.get(mb);
+			this.output.setItem(0, new ItemStack(loot));
+			System.out.println("Menu: " + mb);
 		}
 	}
 
@@ -151,7 +200,10 @@ public class MicroscopeMenu extends AbstractContainerMenu {
 	@Override
 	public void removed(Player player) {
 		super.removed(player);
-		this.access.execute((level, blockPos) -> this.clearContainer(player, this.input));
+		this.access.execute((level, blockPos) -> {
+			this.clearContainer(player, this.input);
+			this.clearContainer(player, this.output);
+		});
 	}
 
 	@Override

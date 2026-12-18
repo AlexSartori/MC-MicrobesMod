@@ -14,14 +14,14 @@ public class ModBlocks {
 	public static Block MICROSCOPE;
 	
 	public static void initialize() {
-	MICROSCOPE = register(
-		ModBlockItemIds.MICROSCOPE,
-		Block::new,
-		BlockBehaviour.Properties.of()
-			.noOcclusion()
-			.lightLevel((_) -> 3)
-	);
-}
+		MICROSCOPE = register(
+			ModBlockItemIds.MICROSCOPE,
+			Block::new,
+			BlockBehaviour.Properties.of()
+				.noOcclusion()
+				.lightLevel((_) -> 3)
+		);
+	}
 	
 	private static Block register(BlockItemId id, Function<BlockBehaviour.Properties, Block> blockFactory, BlockBehaviour.Properties properties) {
 		// Create the block instance
