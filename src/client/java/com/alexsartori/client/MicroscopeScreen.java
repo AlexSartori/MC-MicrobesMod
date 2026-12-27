@@ -23,19 +23,21 @@ public class MicroscopeScreen extends AbstractContainerScreen<MicroscopeMenu> {
 	private static final int MICROBE_Y = 44;
 	private static final int MICROBE_W = 16;
 	private static final int MICROBE_H = 16;
-	private static final int TEXT_X = 115;
+	private static final int TEXT_X = 90;
 	private static final int TEXT_Y = 29;
 
 	private static final Map<Microbe, Identifier> OUTPUT_OVERLAY_TEXTURES;
     static {
         Map<Microbe, Identifier> map = new HashMap<>();
         map.put(Microbe.AMOEBA, MicrobesMod.id("textures/gui/microbes/amoeba.png"));
+        map.put(Microbe.DIATOM, MicrobesMod.id("textures/gui/microbes/diatom.png"));
+        map.put(Microbe.HAEMATOCOCCUS, MicrobesMod.id("textures/gui/microbes/haematococcus.png"));
+        map.put(Microbe.NEMATODE, MicrobesMod.id("textures/gui/microbes/nematode.png"));
         OUTPUT_OVERLAY_TEXTURES = Map.copyOf(map);
     }
 	
 	public MicroscopeScreen(MicroscopeMenu abstractContainerMenu, Inventory inventory, Component component) {
 		super(abstractContainerMenu, inventory, component);
-		// Center the title
 		this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
 	}
 

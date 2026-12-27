@@ -31,12 +31,22 @@ public class MicroscopeMenu extends AbstractContainerMenu {
 	private static final int HOTBAR_START = INVENTORY_END;
 	private static final int HOTBAR_END = HOTBAR_START + 9;
 	
+	private static final float MICROBE_CHANCE = 0.5f;
+	
 	public enum Microbe {
-		AMOEBA;
+		AMOEBA,
+		DIATOM,
+		HAEMATOCOCCUS,
+		NEMATODE,
+		NOTHING;
 		
 		public String toString() {
             return switch (this) {
                 case AMOEBA -> "Amoeba";
+                case DIATOM -> "Diatom";
+                case HAEMATOCOCCUS -> "Haematococcus";
+                case NEMATODE -> "Nematode";
+                case NOTHING -> "Nothing :(";
                 default -> "?";
             };
 		}
@@ -47,6 +57,9 @@ public class MicroscopeMenu extends AbstractContainerMenu {
         Map<Microbe, Item> map = new HashMap<>();
         
         map.put(Microbe.AMOEBA, Items.SLIME_BALL);
+        map.put(Microbe.DIATOM, Items.GLASS_PANE);
+        map.put(Microbe.HAEMATOCOCCUS, Items.DYE.red());
+        map.put(Microbe.NEMATODE, Items.STRING);
         
         MICROBES_LOOT = Collections.unmodifiableMap(map);
     }
@@ -107,7 +120,7 @@ public class MicroscopeMenu extends AbstractContainerMenu {
 	protected void onTake(final Player player, final ItemStack stack) {
 		stack.onCraftedBy(player, stack.getCount());
 		this.output.awardUsedRecipes(player, List.of(this.input.getItem(0)));
-		// this.currentMicrobe = null;
+		this.currentMicrobe = null;
 	}
 
 	@Override
@@ -127,15 +140,27 @@ public class MicroscopeMenu extends AbstractContainerMenu {
 
 	public void inputsChanged(ServerLevel level) {
 		ItemStack inputStack = this.input.getItem(0);
-		if (inputStack.is(Items.POTION)) {
+		if (inputStack.is(Items.POTION) && this.output.isEmpty()) {
 			this.input.removeItem(0, 1);
 			this.input.setItem(0, new ItemStack(Items.GLASS_BOTTLE));
 			
-			Microbe mb = Microbe.AMOEBA;
+			Microbe mb = pickRandomMicrobe();
 			this.currentMicrobe = mb;
-			Item loot = MICROBES_LOOT.get(mb);
-			this.output.setItem(0, new ItemStack(loot));
-			System.out.println("Menu: " + mb);
+			if (mb != Microbe.NOTHING) {
+				Item loot = MICROBES_LOOT.get(mb);
+				this.output.setItem(0, new ItemStack(loot));
+			}
+		}
+	}
+	
+	private Microbe pickRandomMicrobe() {
+		if (Math.random() > MICROBE_CHANCE)
+			return Microbe.NOTHING;
+		else {
+			Microbe[] mbs = Microbe.values();
+			return mbs[(int)Math.floor(
+				Math.random() * (mbs.length - 1)
+			)];
 		}
 	}
 
